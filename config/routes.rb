@@ -41,6 +41,11 @@ Rails.application.routes.draw do
   post "services", to: "services#create"
   post "services/regenerate_token/:id", to: "services#regenerate_token", as: :regenerate_token_service
 
+  # Webhook endpoints per service
+  post "services/:service_id/webhook_endpoints", to: "webhook_endpoints#create", as: :service_webhook_endpoints
+  patch "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#update", as: :update_service_webhook_endpoint
+  delete "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#destroy", as: :delete_service_webhook_endpoint
+
   # User profile
   resource :profile, only: [ :show, :update ]
 
