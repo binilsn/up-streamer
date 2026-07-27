@@ -44,6 +44,11 @@ Rails.application.routes.draw do
   # User profile
   resource :profile, only: [ :show, :update ]
 
+  # Webhooks
+  namespace :webhooks do
+    post "uptimer/:token", to: "uptimer#receive", as: :uptimer
+  end
+
   # API
   namespace :api do
     namespace :v1 do
