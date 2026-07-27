@@ -3,7 +3,6 @@ class WebhookEndpoint < ApplicationRecord
 
   has_secure_token :token
 
-  validates :secret, presence: true
   validates :token, uniqueness: true
 
   scope :active, -> { where(active: true) }

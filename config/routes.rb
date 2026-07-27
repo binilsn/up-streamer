@@ -43,7 +43,8 @@ Rails.application.routes.draw do
 
   # Webhook endpoints per service
   post "services/:service_id/webhook_endpoints", to: "webhook_endpoints#create", as: :service_webhook_endpoints
-  patch "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#update", as: :update_service_webhook_endpoint
+  get "services/:service_id/webhook_endpoints/:id/edit", to: "webhook_endpoints#edit", as: :edit_service_webhook_endpoint
+  patch "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#update", as: :service_webhook_endpoint
   delete "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#destroy", as: :delete_service_webhook_endpoint
 
   # User profile

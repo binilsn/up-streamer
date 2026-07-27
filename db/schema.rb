@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_27_163942) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -275,7 +275,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_27_163942) do
     t.datetime "last_received_at"
     t.integer "monitor_id"
     t.string "monitor_name"
-    t.string "secret", null: false
+    t.string "secret"
     t.bigint "service_id", null: false
     t.string "token", null: false
     t.datetime "updated_at", null: false
