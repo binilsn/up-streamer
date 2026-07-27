@@ -16,10 +16,10 @@ class Webhooks::UptimerController < ActionController::API
       head :ok
     else
       status = case result.errors
-               when [ "not_found" ] then :not_found
-               when [ "invalid_signature" ] then :unauthorized
-               else :unprocessable_content
-               end
+      when [ "not_found" ] then :not_found
+      when [ "invalid_signature" ] then :unauthorized
+      else :unprocessable_content
+      end
       render json: { errors: result.errors }, status: status
     end
   end
