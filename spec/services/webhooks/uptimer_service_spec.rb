@@ -7,13 +7,17 @@ RSpec.describe Webhooks::UptimerService do
     {
       event: "check_result",
       timestamp: "2026-07-27T09:30:00+05:30",
-      monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
       data: {
-        status: "up",
-        status_code: 200,
-        response_time: 142,
-        checked_at: "2026-07-27T09:30:00+05:30",
-        ssl_valid: true
+        event: "check_result",
+        timestamp: "2026-07-27T09:30:00+05:30",
+        monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
+        data: {
+          status: "up",
+          status_code: 200,
+          response_time: 142,
+          checked_at: "2026-07-27T09:30:00+05:30",
+          ssl_valid: true
+        }
       }
     }
   end
@@ -110,13 +114,17 @@ RSpec.describe Webhooks::UptimerService do
         {
           event: "check_result",
           timestamp: "2026-07-27T09:30:00+05:30",
-          monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "down" },
           data: {
-            status: "down",
-            status_code: 503,
-            response_time: 5000,
-            checked_at: "2026-07-27T09:30:00+05:30",
-            ssl_valid: true
+            event: "check_result",
+            timestamp: "2026-07-27T09:30:00+05:30",
+            monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "down" },
+            data: {
+              status: "down",
+              status_code: 503,
+              response_time: 5000,
+              checked_at: "2026-07-27T09:30:00+05:30",
+              ssl_valid: true
+            }
           }
         }
       end
@@ -133,14 +141,18 @@ RSpec.describe Webhooks::UptimerService do
         {
           event: "status_change",
           timestamp: "2026-07-27T09:30:00+05:30",
-          monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
           data: {
-            previous_status: "down",
-            new_status: "up",
-            status_code: 200,
-            response_time: 85,
-            checked_at: "2026-07-27T09:30:00+05:30",
-            ssl_valid: true
+            event: "status_change",
+            timestamp: "2026-07-27T09:30:00+05:30",
+            monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
+            data: {
+              previous_status: "down",
+              new_status: "up",
+              status_code: 200,
+              response_time: 85,
+              checked_at: "2026-07-27T09:30:00+05:30",
+              ssl_valid: true
+            }
           }
         }
       end

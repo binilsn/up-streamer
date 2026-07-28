@@ -8,10 +8,14 @@ RSpec.describe "Webhooks::Uptimer", type: :request do
     {
       event: "check_result",
       timestamp: "2026-07-27T09:30:00+05:30",
-      monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
       data: {
-        status: "up", status_code: 200, response_time: 142,
-        checked_at: "2026-07-27T09:30:00+05:30", ssl_valid: true
+        event: "check_result",
+        timestamp: "2026-07-27T09:30:00+05:30",
+        monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
+        data: {
+          status: "up", status_code: 200, response_time: 142,
+          checked_at: "2026-07-27T09:30:00+05:30", ssl_valid: true
+        }
       }
     }
   end
