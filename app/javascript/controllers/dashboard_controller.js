@@ -22,12 +22,6 @@ export default class extends Controller {
         this._updateElement("metric-active-services", data.active_services);
         this._updateElement("metric-avg-response-time", data.avg_response_time_ms, (v) => v != null ? v + "ms" : "—");
 
-        // Server checks 24h with human formatting
-        const checksEl = document.getElementById("metric-server-checks-24h");
-        if (checksEl && data.server_checks_24h !== undefined) {
-            checksEl.textContent = this._formatCount(data.server_checks_24h);
-        }
-
         // Services down
         const downEl = document.getElementById("metric-services-down");
         if (downEl && data.services_down !== undefined) {
