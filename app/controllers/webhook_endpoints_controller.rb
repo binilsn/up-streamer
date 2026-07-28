@@ -48,8 +48,7 @@ class WebhookEndpointsController < ApplicationController
   end
 
   def webhook_url(token)
-    host = ENV.fetch("UPSTREAMER_HOST", "http://localhost:3000")
-    "#{host}/webhooks/uptimer/#{token}"
+    "#{request.base_url}/webhooks/uptimer/#{token}"
   end
   helper_method :webhook_url
 end
