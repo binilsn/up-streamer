@@ -52,8 +52,8 @@ class Webhooks::UptimerService
   end
 
   def map_to_server_check_params(payload)
-    data = payload["data"] || {}
-    monitor = payload["monitor"] || {}
+    data = payload.dig("data", "data") || {}
+    monitor = payload.dig("data", "monitor") || {}
 
     {
       status: normalize_status(data["status"] || monitor["status"]),
