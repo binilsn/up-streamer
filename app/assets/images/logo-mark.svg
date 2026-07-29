@@ -1,0 +1,16 @@
+<svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="markGrad" x1="80" y1="140" x2="80" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0052FF"/>
+      <stop offset="100%" stop-color="#B9C3FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Three stacked upward chevrons — no background, fully transparent -->
+  <path d="M28 110 L80 64 L132 110" fill="none" stroke="url(#markGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 82 L80 52 L114 82" fill="none" stroke="url(#markGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 54 L80 38 L96 54" fill="none" stroke="#B9C3FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Accent dot -->
+  <circle cx="80" cy="28" r="5" fill="#B9C3FF" opacity="0.9"/>
+</svg>
