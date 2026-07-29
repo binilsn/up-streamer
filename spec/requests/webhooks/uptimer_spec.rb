@@ -1,8 +1,8 @@
 require "rails_helper"
 
-RSpec.describe "Webhooks::Uptimer", type: :request do
+RSpec.describe "Webhooks", type: :request do
   let!(:service) { create(:service) }
-  let!(:endpoint) { create(:webhook_endpoint, service: service) }
+  let!(:endpoint) { create(:webhook_endpoint, service: service, provider: "uptimer") }
 
   def webhook_payload
     {
@@ -26,12 +26,12 @@ RSpec.describe "Webhooks::Uptimer", type: :request do
     { "Content-Type" => "application/json", "X-UpTimer-Signature" => sig }
   end
 
-  def post_webhook(token: endpoint.token, body: webhook_payload.to_json, headers: valid_headers)
-    post webhooks_uptimer_path(token: token), params: body, headers: headers
+  def post_webhook(provider: "uptimer", token: endpoint.token, body: webhook_payload.to_json, headers: valid_headers)
+    post webhooks_receive_path(provider: provider, token: token), params: body, headers: headers
   end
 
-  describe "POST /webhooks/uptimer/:token" do
-    context "with a valid webhook" do
+  describe "POST /webhooks/:provider/:token" do
+    context "with a valid UpTimer webhook" do
       it "returns 200 OK" do
         post_webhook
         expect(response).to have_http_status(:ok)
@@ -44,6 +44,10 @@ RSpec.describe "Webhooks::Uptimer", type: :request do
       it "creates the check for the correct service" do
         post_webhook
         expect(ServerCheck.last.service).to eq(service)
+      end
+
+      it "enqueues a server check alert job via ingestion service" do
+        expect { post_webhook }.to have_enqueued_job(EvaluateServerCheckAlertJob)
       end
     end
 
@@ -60,14 +64,14 @@ RSpec.describe "Webhooks::Uptimer", type: :request do
 
     context "with an invalid signature" do
       it "returns 401" do
-        post webhooks_uptimer_path(token: endpoint.token), params: webhook_payload.to_json,
+        post webhooks_receive_path(provider: "uptimer", token: endpoint.token), params: webhook_payload.to_json,
             headers: { "Content-Type" => "application/json", "X-UpTimer-Signature" => "bad" }
         expect(response).to have_http_status(:unauthorized)
       end
 
       it "does not create a server check" do
         expect {
-          post webhooks_uptimer_path(token: endpoint.token), params: webhook_payload.to_json,
+          post webhooks_receive_path(provider: "uptimer", token: endpoint.token), params: webhook_payload.to_json,
               headers: { "Content-Type" => "application/json", "X-UpTimer-Signature" => "bad" }
         }.not_to change(ServerCheck, :count)
       end
@@ -79,6 +83,63 @@ RSpec.describe "Webhooks::Uptimer", type: :request do
       it "returns 422" do
         post_webhook
         expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    context "with an unknown provider" do
+      it "returns 404" do
+        post webhooks_receive_path(provider: "unknown", token: endpoint.token), params: webhook_payload.to_json, headers: valid_headers
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "with a valid Generic webhook" do
+      let!(:generic_endpoint) { create(:webhook_endpoint, service: service, provider: "generic") }
+      let(:generic_payload) do
+        {
+          status: "up",
+          response_time_ms: 142,
+          ssl_valid: true,
+          checked_at: "2026-07-29T10:00:00Z"
+        }
+      end
+      let(:body) { generic_payload.to_json }
+      let(:sig) { OpenSSL::HMAC.hexdigest("SHA256", generic_endpoint.secret, body) }
+
+      it "returns 200 OK" do
+        post webhooks_receive_path(provider: "generic", token: generic_endpoint.token),
+             params: body,
+             headers: { "Content-Type" => "application/json", "X-Signature-256" => sig }
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "creates a server check" do
+        expect {
+          post webhooks_receive_path(provider: "generic", token: generic_endpoint.token),
+               params: body,
+               headers: { "Content-Type" => "application/json", "X-Signature-256" => sig }
+        }.to change(ServerCheck, :count).by(1)
+      end
+    end
+
+    context "with a provider mismatch" do
+      let!(:uptimer_endpoint) { create(:webhook_endpoint, service: service, provider: "uptimer") }
+
+      it "returns 404 when provider in URL doesn't match endpoint" do
+        post webhooks_receive_path(provider: "generic", token: uptimer_endpoint.token),
+             params: webhook_payload.to_json,
+             headers: valid_headers
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "with a builtin provider" do
+      it "returns 422 with a helpful message" do
+        post webhooks_receive_path(provider: "builtin", token: endpoint.token),
+             params: webhook_payload.to_json,
+             headers: valid_headers
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(JSON.parse(response.body)["errors"]).to include(/builtin endpoints don't accept webhooks/i)
       end
     end
   end

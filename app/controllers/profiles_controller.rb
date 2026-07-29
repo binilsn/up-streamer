@@ -1,6 +1,7 @@
 class ProfilesController < ApplicationController
   def show
     @user = current_user
+    @webhook_endpoints = WebhookEndpoint.includes(:service).order(created_at: :desc)
   end
 
   def update
@@ -9,6 +10,7 @@ class ProfilesController < ApplicationController
       bypass_sign_in(@user)
       redirect_to profile_path, notice: "Profile updated successfully."
     else
+      @webhook_endpoints = WebhookEndpoint.includes(:service).order(created_at: :desc)
       render :show, status: :unprocessable_entity
     end
   end

@@ -21,6 +21,7 @@ class ServerCheckIngestionService
     )
 
     if check.save
+      EvaluateServerCheckAlertJob.perform_later(service.id, check.id)
       Result.new(success?: true, server_check: check, errors: nil)
     else
       Result.new(success?: false, server_check: nil, errors: check.errors.full_messages)

@@ -17,3 +17,7 @@ production:
     class: ServerChecksCleanupJob
     queue: default
     schedule: daily at 3am
+  perform_builtin_checks:
+    class: PerformBuiltinChecksJob
+    queue: default
+    schedule: every 30 seconds

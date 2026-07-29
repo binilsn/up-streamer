@@ -50,9 +50,9 @@ Rails.application.routes.draw do
   # User profile
   resource :profile, only: [ :show, :update ]
 
-  # Webhooks
+  # Webhooks (dynamic provider routing)
   namespace :webhooks do
-    post "uptimer/:token", to: "uptimer#receive", as: :uptimer
+    post ":provider/:token", to: "webhooks#receive", as: :receive
   end
 
   # API

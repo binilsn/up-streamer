@@ -4,10 +4,10 @@ class WebhookEndpointsController < ApplicationController
 
   # POST /services/:service_id/webhook_endpoints
   def create
-    @endpoint = @service.webhook_endpoints.create
+    @endpoint = @service.webhook_endpoints.create(provider: endpoint_params[:provider])
     if @endpoint.persisted?
       notice = "Webhook endpoint created for #{@service.name}. " \
-               "Configure this URL in UpTimer: #{webhook_url(@endpoint.token)}"
+               "Configure this URL in #{provider_label(@endpoint.provider)}: #{webhook_url(@endpoint)}"
       redirect_to services_path, notice: notice
     else
       redirect_to services_path, alert: "Failed to create webhook endpoint: #{@endpoint.errors.full_messages.join(', ')}"
@@ -44,11 +44,21 @@ class WebhookEndpointsController < ApplicationController
   end
 
   def endpoint_params
-    params.require(:webhook_endpoint).permit(:secret, :monitor_id, :monitor_name, :active)
+    params.require(:webhook_endpoint).permit(:provider, :secret, :monitor_id, :monitor_name, :active)
   end
 
-  def webhook_url(token)
-    "#{request.base_url}/webhooks/uptimer/#{token}"
+  def webhook_url(endpoint)
+    "#{request.base_url}/webhooks/#{endpoint.provider}/#{endpoint.token}"
   end
   helper_method :webhook_url
+
+  def provider_label(provider)
+    case provider
+    when "uptimer" then "UpTimer"
+    when "generic" then "Generic Webhook"
+    when "builtin" then "Builtin (auto)"
+    else provider
+    end
+  end
+  helper_method :provider_label
 end

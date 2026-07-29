@@ -18,6 +18,9 @@
           <div class="flex items-center justify-between px-4 py-3 bg-surface-container/50">
             <div class="flex items-center gap-4">
               <span class="font-headline text-[16px] font-semibold text-on-surface"><%= service.name %></span>
+              <% if service.url.present? %>
+                <code class="font-code text-[11px] bg-surface-container px-2 py-0.5 rounded text-on-surface-variant"><%= service.url %></code>
+              <% end %>
               <% if service.active? %>
                 <span class="px-2 py-0.5 bg-green-50 text-green-700 font-body text-[11px] font-semibold rounded-full">Active</span>
               <% else %>
@@ -42,12 +45,17 @@
           <div class="px-4 py-3">
             <div class="flex items-center justify-between mb-2">
               <span class="font-body text-[12px] text-on-surface-variant font-semibold uppercase tracking-wider">Webhook Endpoints</span>
-              <%= button_to service_webhook_endpoints_path(service_id: service.id), method: :post, class: "px-3 py-1 bg-secondary-container text-white font-body text-[11px] font-semibold rounded hover:brightness-110 transition-all cursor-pointer" do %>
-                <span class="flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[14px]">add</span>
-                  Add Endpoint
-                </span>
-              <% end %>
+              <div class="flex items-center gap-2">
+                <%= form_with url: service_webhook_endpoints_path(service_id: service.id), method: :post, local: true, class: "flex items-center gap-2" do |f| %>
+                  <%= f.select :provider, options_for_select([["Builtin", "builtin"], ["UpTimer", "uptimer"], ["Generic", "generic"]], "builtin"), {}, class: "text-[11px] border border-[#E2E8F0] rounded px-2 py-1 font-body text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-secondary-container/30" %>
+                  <%= f.button class: "px-3 py-1 bg-secondary-container text-white font-body text-[11px] font-semibold rounded hover:brightness-110 transition-all cursor-pointer" do %>
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]">add</span>
+                      Add Endpoint
+                    </span>
+                  <% end %>
+                <% end %>
+              </div>
             </div>
 
             <% if service.webhook_endpoints.any? %>
@@ -56,7 +64,8 @@
                   <div class="flex items-center justify-between bg-surface-container/30 rounded-lg px-3 py-2">
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-2 mb-1">
-                        <code id="webhook-url-<%= ep.id %>" class="font-code text-[11px] bg-surface-container px-2 py-0.5 rounded text-on-surface-variant truncate"><%= webhook_endpoint_url(ep.token) %></code>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider <%= provider_badge_class(ep.provider) %>"><%= ep.provider %></span>
+                        <code id="webhook-url-<%= ep.id %>" class="font-code text-[11px] bg-surface-container px-2 py-0.5 rounded text-on-surface-variant truncate"><%= webhook_url(ep) %></code>
                         <button onclick="copyToClipboard('webhook-url-<%= ep.id %>', this)" class="p-0.5 hover:bg-surface-container rounded transition-colors flex-shrink-0" title="Copy URL">
                           <span class="material-symbols-outlined text-[14px] text-on-surface-variant pointer-events-none">content_copy</span>
                         </button>
@@ -127,6 +136,12 @@
     <div>
       <%= f.label :description, class: "font-body text-[13px] font-medium text-on-surface mb-1 block" %>
       <%= f.text_area :description, placeholder: "Optional description", rows: 2, class: "w-full border border-[#E2E8F0] rounded-lg px-4 py-2.5 font-body text-[14px] focus:outline-none focus:ring-2 focus:ring-secondary-container/30 focus:border-secondary-container" %>
+    </div>
+
+    <div>
+      <%= f.label :url, class: "font-body text-[13px] font-medium text-on-surface mb-1 block" %>
+      <%= f.url_field :url, placeholder: "https://service.example.com/health", class: "w-full border border-[#E2E8F0] rounded-lg px-4 py-2.5 font-body text-[14px] focus:outline-none focus:ring-2 focus:ring-secondary-container/30 focus:border-secondary-container" %>
+      <p class="font-body text-[11px] text-on-surface-variant mt-1">Used by the Builtin health check adapter. Required if using builtin checks.</p>
     </div>
 
     <%= f.submit "Create Service", class: "px-6 py-2.5 bg-secondary-container text-white font-body text-[14px] font-semibold rounded-lg hover:brightness-110 transition-all cursor-pointer" %>

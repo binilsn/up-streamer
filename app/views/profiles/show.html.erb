@@ -54,4 +54,49 @@
       <%= f.submit "Save Changes", class: "px-6 py-2.5 cursor-pointer font-semibold text-sm rounded text-white bg-[#0052FF] hover:bg-[#003EC6] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0052FF] transition-colors duration-150" %>
     </div>
   <% end %>
+
+  <!-- Integrations -->
+  <div class="bg-white border border-[#E2E8F0] rounded-lg p-6 mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-headline text-[16px] font-semibold text-[#1B1B1F]">🔌 Integrations</h2>
+      <%= link_to services_path, class: "text-[12px] text-secondary hover:text-secondary-container font-medium transition-colors" do %>
+        Manage Services →
+      <% end %>
+    </div>
+
+    <% if @webhook_endpoints.any? %>
+      <div class="space-y-3">
+        <% @webhook_endpoints.each do |ep| %>
+          <div class="flex items-center justify-between bg-surface-container/30 rounded-lg px-4 py-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-body text-[13px] font-semibold text-on-surface"><%= ep.service.name %></span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider <%= provider_badge_class(ep.provider) %>"><%= ep.provider %></span>
+                <% if ep.active? %>
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                <% else %>
+                  <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/40"></span>
+                <% end %>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] text-on-surface-variant">
+                <code class="font-code text-[11px]"><%= webhook_url(ep) %></code>
+                <% if ep.last_received_at %>
+                  <span>Last ping: <%= time_ago_in_words(ep.last_received_at) %> ago</span>
+                <% end %>
+              </div>
+            </div>
+            <%= link_to edit_service_webhook_endpoint_path(service_id: ep.service_id, id: ep.id), class: "p-1.5 rounded hover:bg-surface-container transition-colors flex-shrink-0", title: "Edit" do %>
+              <span class="material-symbols-outlined text-[16px] text-secondary">edit</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-6">
+        <span class="material-symbols-outlined text-[32px] text-on-surface-variant/40 mb-2">api</span>
+        <p class="font-body text-[13px] text-on-surface-variant">No webhook endpoints configured.</p>
+        <%= link_to "Set up your first integration →", services_path, class: "font-body text-[12px] text-secondary hover:text-secondary-container font-medium mt-1 inline-block transition-colors" %>
+      </div>
+    <% end %>
+  </div>
 </div>

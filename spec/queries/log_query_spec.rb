@@ -2,6 +2,9 @@ require "rails_helper"
 
 RSpec.describe LogQuery do
   before do
+    Alert.delete_all
+    ServerCheck.delete_all
+    WebhookEndpoint.delete_all
     Log.delete_all
     Service.delete_all
   end

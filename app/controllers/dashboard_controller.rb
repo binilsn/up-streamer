@@ -13,6 +13,10 @@ class DashboardController < ApplicationController
     @avg_response_time = ServerCheck.where("checked_at > ?", 1.hour.ago)
                                     .where.not(response_time_ms: nil)
                                     .average(:response_time_ms)&.round
+
+    # Server check alerts for banner
+    @server_check_alerts = Alert.server_check.active.unresolved
+                                .includes(:service).recent.limit(5)
   end
 
   private
