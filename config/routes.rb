@@ -19,6 +19,9 @@ Rails.application.routes.draw do
   get "explorer", to: "explorer#index"
   get "live_stream", to: "live_stream#index"
 
+  # Server Status dashboard
+  get "server_status", to: "server_status#index"
+
   # API reference docs
   get "doc", to: "doc#show"
 

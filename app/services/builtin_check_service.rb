@@ -5,11 +5,10 @@ require "openssl"
 class BuiltinCheckService
   Result = Struct.new(:success?, :server_check, :error, keyword_init: true)
 
-  TIMEOUT = 10
-
   def initialize(endpoint:)
     @endpoint = endpoint
     @service = endpoint.service
+    @timeout = endpoint.timeout_seconds || 10
   end
 
   def call
@@ -69,8 +68,8 @@ class BuiltinCheckService
 
   def perform_request(uri)
     http = Net::HTTP.new(uri.host, uri.port)
-    http.open_timeout = TIMEOUT
-    http.read_timeout = TIMEOUT
+    http.open_timeout = @timeout
+    http.read_timeout = @timeout
 
     if uri.scheme == "https"
       http.use_ssl = true

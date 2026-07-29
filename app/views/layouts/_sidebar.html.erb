@@ -56,6 +56,10 @@
       <span class="material-symbols-outlined text-[20px] flex-shrink-0">api</span>
       <span data-sidebar-target="label" class="font-body text-[14px] whitespace-nowrap">Services</span>
     <% end %>
+    <%= link_to server_status_path, class: current_page?(server_status_path) ? active_class : inactive_class do %>
+      <span class="material-symbols-outlined text-[20px] flex-shrink-0">monitor_heart</span>
+      <span data-sidebar-target="label" class="font-body text-[14px] whitespace-nowrap">Server Status</span>
+    <% end %>
     <%= link_to doc_path, class: "flex items-center gap-3 px-4 py-2.5 text-white/70 font-medium hover:bg-white/5 hover:text-white transition-colors duration-150 rounded" do %>
       <span class="material-symbols-outlined text-[20px] flex-shrink-0">description</span>
       <span data-sidebar-target="label" class="font-body text-[14px] whitespace-nowrap">Doc</span>

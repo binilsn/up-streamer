@@ -7,14 +7,26 @@ class WebhookEndpoint < ApplicationRecord
 
   validates :token, uniqueness: true
   validates :provider, presence: true, inclusion: { in: PROVIDERS }
-  validate :single_active_per_service, if: :active?
 
-  before_save :deactivate_others, if: :active_changed_to_true?
+  before_validation :deactivate_others, if: :active_changed_to_true?
+  validate :single_active_per_service, if: :active?
 
   scope :active, -> { where(active: true) }
   scope :uptimer, -> { where(provider: "uptimer") }
   scope :generic, -> { where(provider: "generic") }
   scope :builtin, -> { where(provider: "builtin") }
+
+  def uptimer?
+    provider == "uptimer"
+  end
+
+  def generic?
+    provider == "generic"
+  end
+
+  def builtin?
+    provider == "builtin"
+  end
 
   private
 

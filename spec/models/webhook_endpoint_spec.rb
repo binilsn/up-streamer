@@ -4,11 +4,12 @@ RSpec.describe WebhookEndpoint do
   let(:service) { create(:service) }
 
   describe "validations" do
-    it "allows one active endpoint per service" do
-      create(:webhook_endpoint, service: service, active: true)
-      second = build(:webhook_endpoint, service: service, active: true)
-      expect(second).not_to be_valid
-      expect(second.errors[:base]).to include("only one active endpoint allowed per service")
+    it "allows replacing the active endpoint" do
+      existing = create(:webhook_endpoint, service: service, active: true)
+      new_one = build(:webhook_endpoint, service: service, active: true)
+      expect(new_one).to be_valid
+      new_one.save
+      expect(existing.reload.active).to be false
     end
 
     it "allows multiple inactive endpoints per service" do

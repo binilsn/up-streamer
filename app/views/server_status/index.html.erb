@@ -1,0 +1,135 @@
+<div class="max-w-6xl mx-auto">
+  <!-- Page Header -->
+  <div class="flex justify-between items-end mb-6">
+    <div>
+      <h2 class="font-headline text-[28px] font-bold tracking-tight text-on-surface">Server Status</h2>
+      <p class="font-body text-[14px] text-on-surface-variant mt-1">Health check overview for all services</p>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white border border-[#E2E8F0] rounded-lg p-4">
+      <span class="font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Total Services</span>
+      <div class="font-headline text-[28px] font-bold text-on-surface mt-1"><%= @services.count %></div>
+    </div>
+    <div class="bg-white border border-[#E2E8F0] rounded-lg p-4">
+      <span class="font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Healthy</span>
+      <div class="font-headline text-[28px] font-bold text-secondary mt-1"><%= @service_statuses.count { |s| s[:status] == "up" } %></div>
+    </div>
+    <div class="bg-white border border-[#E2E8F0] rounded-lg p-4">
+      <span class="font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Degraded</span>
+      <div class="font-headline text-[28px] font-bold text-amber-500 mt-1"><%= @service_statuses.count { |s| s[:status] == "degraded" } %></div>
+    </div>
+    <div class="bg-white border border-[#E2E8F0] rounded-lg p-4">
+      <span class="font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Down</span>
+      <div class="font-headline text-[28px] font-bold text-error mt-1"><%= @service_statuses.count { |s| s[:status] == "down" } %></div>
+    </div>
+  </div>
+
+  <!-- Service Status Table -->
+  <div class="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+    <table class="w-full">
+      <thead>
+        <tr class="bg-surface-container/50 border-b border-[#E2E8F0]">
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Service</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Adapter</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Status</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Response Time</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Last Check</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Checks (24h)</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Consecutive Failures</th>
+          <th class="text-left px-4 py-3 font-body text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Config</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @service_statuses.each do |ss| %>
+          <% service = ss[:service] %>
+          <% endpoint = ss[:endpoint] %>
+          <tr class="border-b border-[#F1F5F9] hover:bg-surface-container/20 transition-colors">
+            <!-- Service -->
+            <td class="px-4 py-3">
+              <div class="font-body text-[13px] font-semibold text-on-surface"><%= service.name %></div>
+              <% if service.url.present? %>
+                <code class="font-code text-[11px] text-on-surface-variant"><%= service.url %></code>
+              <% end %>
+            </td>
+
+            <!-- Adapter -->
+            <td class="px-4 py-3">
+              <% if endpoint %>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider <%= provider_badge_class(endpoint.provider) %>"><%= endpoint.provider %></span>
+              <% else %>
+                <span class="font-body text-[12px] text-on-surface-variant">No adapter</span>
+              <% end %>
+            </td>
+
+            <!-- Status -->
+            <td class="px-4 py-3">
+              <% status_color = case ss[:status]
+                 when "up" then "text-secondary bg-green-50 border-green-200"
+                 when "degraded" then "text-amber-600 bg-amber-50 border-amber-200"
+                 when "down" then "text-error bg-red-50 border-red-200"
+                 else "text-on-surface-variant bg-surface-container border-outline-variant"
+                 end %>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold <%= status_color %>">
+                <span class="w-1.5 h-1.5 rounded-full <%= ss[:status] == "up" ? "bg-secondary" : ss[:status] == "degraded" ? "bg-amber-500" : ss[:status] == "down" ? "bg-error" : "bg-on-surface-variant" %>"></span>
+                <%= ss[:status]&.capitalize || "Unknown" %>
+              </span>
+            </td>
+
+            <!-- Response Time -->
+            <td class="px-4 py-3 font-body text-[13px] text-on-surface">
+              <%= ss[:response_time_ms] ? "#{ss[:response_time_ms]}ms" : "—" %>
+            </td>
+
+            <!-- Last Check -->
+            <td class="px-4 py-3 font-body text-[12px] text-on-surface-variant">
+              <%= ss[:last_checked_at] ? time_ago_in_words(ss[:last_checked_at]) + " ago" : "Never" %>
+            </td>
+
+            <!-- Checks 24h -->
+            <td class="px-4 py-3 font-body text-[13px] text-on-surface">
+              <%= ss[:checks_24h] %>
+            </td>
+
+            <!-- Consecutive Failures -->
+            <td class="px-4 py-3">
+              <% if ss[:consecutive_failures] > 0 %>
+                <span class="font-body text-[13px] font-semibold <%= ss[:consecutive_failures] >= (endpoint&.fail_threshold || 3) ? "text-error" : "text-amber-500" %>">
+                  <%= ss[:consecutive_failures] %>
+                </span>
+              <% else %>
+                <span class="font-body text-[13px] text-on-surface-variant">0</span>
+              <% end %>
+            </td>
+
+            <!-- Config (builtin only) -->
+            <td class="px-4 py-3">
+              <% if endpoint&.builtin? %>
+                <div class="text-[11px] text-on-surface-variant space-y-0.5">
+                  <div>Timeout: <span class="font-medium text-on-surface"><%= endpoint.timeout_seconds %>s</span></div>
+                  <div>Fail threshold: <span class="font-medium text-on-surface"><%= endpoint.fail_threshold %></span></div>
+                </div>
+              <% elsif endpoint %>
+                <span class="font-body text-[11px] text-on-surface-variant">N/A (third-party)</span>
+              <% else %>
+                <span class="font-body text-[11px] text-on-surface-variant">—</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+
+        <% if @service_statuses.empty? %>
+          <tr>
+            <td colspan="8" class="px-4 py-8 text-center">
+              <span class="material-symbols-outlined text-[32px] text-on-surface-variant/40 mb-2">monitor_heart</span>
+              <p class="font-body text-[13px] text-on-surface-variant">No services registered yet.</p>
+              <%= link_to "Create a service →", services_path, class: "font-body text-[12px] text-secondary hover:text-secondary-container font-medium mt-1 inline-block transition-colors" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
