@@ -24,18 +24,20 @@ class Webhooks::Adapters::GenericAdapter < Webhooks::Adapters::BaseAdapter
   def normalize_payload
     p = parsed_body
 
-    {
+    params = {
       status: normalize_status(p["status"]),
       response_time_ms: p["response_time_ms"],
       ssl_valid: p["ssl_valid"],
       ssl_expires_at: p["ssl_expires_at"],
       ssl_issuer: p["ssl_issuer"],
-      checked_at: p["checked_at"],
       metadata: {
         monitor_id: p["monitor_id"],
         monitor_name: p["monitor_name"]
       }.compact_blank
     }
+
+    params[:checked_at] = p["checked_at"] if p.key?("checked_at")
+    params
   end
 
   def normalize_status(status)

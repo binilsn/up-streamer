@@ -1,12 +1,13 @@
 require "rails_helper"
 
 RSpec.describe BuiltinCheckService do
+  subject(:checker) { described_class.new(endpoint: endpoint) }
+
   let!(:service) { create(:service, url: "https://api.example.com/health") }
   let!(:endpoint) { create(:webhook_endpoint, :builtin, service: service) }
   let(:http_response) { Net::HTTPOK.new(1.0, "200", "OK") }
   let(:http) { instance_double(Net::HTTP) }
 
-  subject(:checker) { described_class.new(endpoint: endpoint) }
 
   before do
     allow(http_response).to receive(:body).and_return("ok")

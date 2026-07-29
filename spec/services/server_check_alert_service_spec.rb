@@ -44,39 +44,38 @@ RSpec.describe ServerCheckAlertService do
       end
     end
 
-    context "with an up server check" do
+    context "with an up server check with no existing alerts" do
       let!(:server_check) { create(:server_check, service: service, status: "up") }
 
-      context "when there are no existing alerts" do
-        it "does not create an alert" do
-          expect {
-            described_class.new(service: service, server_check: server_check).call
-          }.not_to change(Alert, :count)
-        end
+      it "does not create an alert" do
+        expect {
+          described_class.new(service: service, server_check: server_check).call
+        }.not_to change(Alert, :count)
+      end
+    end
+
+    context "with an up server check after a down alert" do
+      let!(:server_check) { create(:server_check, service: service, status: "up") }
+      let!(:existing_alert) do
+        Alert.create!(
+          service: service,
+          source: "server_check",
+          title: "#{service.name} is DOWN",
+          description: "Server is down",
+          severity: "critical",
+          status: "active",
+          triggered_at: 5.minutes.ago
+        )
       end
 
-      context "when there are existing unresolved alerts" do
-        let!(:existing_alert) do
-          Alert.create!(
-            service: service,
-            source: "server_check",
-            title: "#{service.name} is DOWN",
-            description: "Server is down",
-            severity: "critical",
-            status: "active",
-            triggered_at: 5.minutes.ago
-          )
-        end
+      it "resolves existing alerts" do
+        described_class.new(service: service, server_check: server_check).call
+        expect(existing_alert.reload.status).to eq("resolved")
+      end
 
-        it "resolves existing alerts" do
-          described_class.new(service: service, server_check: server_check).call
-          expect(existing_alert.reload.status).to eq("resolved")
-        end
-
-        it "sets resolved_at" do
-          described_class.new(service: service, server_check: server_check).call
-          expect(existing_alert.reload.resolved_at).to be_present
-        end
+      it "sets resolved_at" do
+        described_class.new(service: service, server_check: server_check).call
+        expect(existing_alert.reload.resolved_at).to be_present
       end
     end
 
@@ -102,12 +101,12 @@ RSpec.describe ServerCheckAlertService do
     end
 
     context "with a different service" do
-      let!(:service_b) { create(:service) }
       let!(:server_check_a) { create(:server_check, service: service, status: "down") }
 
       it "creates an alert only for the affected service" do
-        described_class.new(service: service, server_check: server_check_a).call
-        expect(Alert.count).to eq(1)
+        expect {
+          described_class.new(service: service, server_check: server_check_a).call
+        }.to change(Alert, :count).by(1)
         expect(Alert.last.service).to eq(service)
       end
     end

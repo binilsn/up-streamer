@@ -21,11 +21,10 @@ class Webhooks::Adapters::UptimerAdapter < Webhooks::Adapters::BaseAdapter
     data = parsed_body.dig("data", "data") || {}
     monitor = parsed_body.dig("data", "monitor") || {}
 
-    {
+    params = {
       status: normalize_status(data["status"] || monitor["status"]),
       response_time_ms: data["response_time"],
       ssl_valid: data["ssl_valid"],
-      checked_at: data["checked_at"],
       metadata: {
         monitor_id: monitor["id"],
         monitor_name: monitor["name"],
@@ -35,6 +34,9 @@ class Webhooks::Adapters::UptimerAdapter < Webhooks::Adapters::BaseAdapter
         webhook_timestamp: parsed_body["timestamp"]
       }.compact_blank
     }
+
+    params[:checked_at] = data["checked_at"] if data.key?("checked_at")
+    params
   end
 
   def normalize_status(status)

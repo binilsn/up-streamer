@@ -95,29 +95,26 @@ RSpec.describe "Webhooks", type: :request do
 
     context "with a valid Generic webhook" do
       let!(:generic_endpoint) { create(:webhook_endpoint, service: service, provider: "generic") }
-      let(:generic_payload) do
-        {
-          status: "up",
-          response_time_ms: 142,
-          ssl_valid: true,
-          checked_at: "2026-07-29T10:00:00Z"
-        }
+
+      def generic_headers(endpoint, body)
+        sig = OpenSSL::HMAC.hexdigest("SHA256", endpoint.secret, body)
+        { "Content-Type" => "application/json", "X-Signature-256" => sig }
       end
-      let(:body) { generic_payload.to_json }
-      let(:sig) { OpenSSL::HMAC.hexdigest("SHA256", generic_endpoint.secret, body) }
 
       it "returns 200 OK" do
+        body = { status: "up", response_time_ms: 142 }.to_json
         post webhooks_receive_path(provider: "generic", token: generic_endpoint.token),
              params: body,
-             headers: { "Content-Type" => "application/json", "X-Signature-256" => sig }
+             headers: generic_headers(generic_endpoint, body)
         expect(response).to have_http_status(:ok)
       end
 
       it "creates a server check" do
+        body = { status: "up", response_time_ms: 142 }.to_json
         expect {
           post webhooks_receive_path(provider: "generic", token: generic_endpoint.token),
                params: body,
-               headers: { "Content-Type" => "application/json", "X-Signature-256" => sig }
+               headers: generic_headers(generic_endpoint, body)
         }.to change(ServerCheck, :count).by(1)
       end
     end
@@ -134,11 +131,17 @@ RSpec.describe "Webhooks", type: :request do
     end
 
     context "with a builtin provider" do
-      it "returns 422 with a helpful message" do
+      it "returns 422" do
         post webhooks_receive_path(provider: "builtin", token: endpoint.token),
              params: webhook_payload.to_json,
              headers: valid_headers
         expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "returns a helpful error message" do
+        post webhooks_receive_path(provider: "builtin", token: endpoint.token),
+             params: webhook_payload.to_json,
+             headers: valid_headers
         expect(JSON.parse(response.body)["errors"]).to include(/builtin endpoints don't accept webhooks/i)
       end
     end
