@@ -9,8 +9,10 @@ class Service < ApplicationRecord
   before_create :set_defaults
 
   validates :name, presence: true, uniqueness: true
+  validates :url, format: { with: URI::DEFAULT_PARSER.make_regexp, allow_blank: true }
 
   scope :active, -> { where(active: true) }
+  scope :with_builtin_checks, -> { active.joins(:webhook_endpoints).where(webhook_endpoints: { provider: "builtin", active: true }) }
 
   private
 

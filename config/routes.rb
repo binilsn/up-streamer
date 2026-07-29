@@ -19,6 +19,9 @@ Rails.application.routes.draw do
   get "explorer", to: "explorer#index"
   get "live_stream", to: "live_stream#index"
 
+  # Server Status dashboard
+  get "server_status", to: "server_status#index"
+
   # API reference docs
   get "doc", to: "doc#show"
 
@@ -50,9 +53,9 @@ Rails.application.routes.draw do
   # User profile
   resource :profile, only: [ :show, :update ]
 
-  # Webhooks
+  # Webhooks (dynamic provider routing)
   namespace :webhooks do
-    post "uptimer/:token", to: "uptimer#receive", as: :uptimer
+    post ":provider/:token", to: "webhooks#receive", as: :receive
   end
 
   # API

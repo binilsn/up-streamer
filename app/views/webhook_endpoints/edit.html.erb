@@ -13,9 +13,9 @@
     <!-- Webhook URL (read-only) -->
     <div>
       <label class="font-body text-[13px] font-medium text-on-surface mb-1.5 block">Webhook URL</label>
-      <p class="font-body text-[12px] text-on-surface-variant mb-2">Configure this URL in UpTimer when creating the webhook endpoint.</p>
+      <p class="font-body text-[12px] text-on-surface-variant mb-2">Configure this URL in your monitoring tool when setting up the webhook.</p>
       <div class="flex items-center gap-2">
-        <code id="webhook-url" class="flex-1 font-code text-[12px] bg-surface-container px-3 py-2 rounded text-on-surface-variant break-all"><%= webhook_url(@endpoint.token) %></code>
+        <code id="webhook-url" class="flex-1 font-code text-[12px] bg-surface-container px-3 py-2 rounded text-on-surface-variant break-all"><%= webhook_url(@endpoint) %></code>
         <button onclick="copyToClipboard('webhook-url', this)" class="p-2 hover:bg-surface-container rounded transition-colors flex-shrink-0" title="Copy URL">
           <span class="material-symbols-outlined text-[18px] text-on-surface-variant pointer-events-none">content_copy</span>
         </button>
@@ -32,15 +32,35 @@
         </div>
       <% end %>
 
-      <!-- Secret -->
+      <!-- Provider -->
       <div>
-        <%= f.label :secret, "UpTimer Secret", class: "font-body text-[13px] font-medium text-on-surface mb-1.5 block" %>
-        <p class="font-body text-[12px] text-on-surface-variant mb-2">Paste the HS256 secret token shown by UpTimer when you created the webhook. Used to verify webhook signatures. Leave empty to skip verification.</p>
-        <%= f.password_field :secret, value: @endpoint.secret.presence, placeholder: "Paste UpTimer secret here", class: "w-full border border-[#E2E8F0] rounded-lg px-4 py-2.5 font-body text-[14px] focus:outline-none focus:ring-2 focus:ring-secondary-container/30 focus:border-secondary-container" %>
+        <%= f.label :provider, "Server Check Adapter", class: "font-body text-[13px] font-medium text-on-surface mb-1.5 block" %>
+        <p class="font-body text-[12px] text-on-surface-variant mb-2">Select the adapter that matches your monitoring tool's payload format.</p>
+        <%= f.select :provider, options_for_select([["Builtin", "builtin"], ["UpTimer", "uptimer"], ["Generic", "generic"]], @endpoint.provider), {}, class: "w-full border border-[#E2E8F0] rounded-lg px-4 py-2.5 font-body text-[14px] focus:outline-none focus:ring-2 focus:ring-secondary-container/30 focus:border-secondary-container" %>
+        <div id="builtin-info" class="<%= @endpoint.provider == "builtin" ? "" : "hidden" %> mt-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+          <p class="font-body text-[12px] text-blue-800">
+            <span class="font-semibold">Builtin mode active.</span>
+            Health checks are performed automatically every 30 seconds using the service's URL.
+            No webhook configuration or third-party tool needed.
+          </p>
+        </div>
       </div>
 
-      <!-- Monitor Name (optional) -->
-      <div>
+      <!-- Secret (hidden for builtin) -->
+      <div id="secret-field" class="<%= @endpoint.provider == "builtin" ? "hidden" : "" %>">
+        <%= f.label :secret, class: "font-body text-[13px] font-medium text-on-surface mb-1.5 block" %>
+        <p class="font-body text-[12px] text-on-surface-variant mb-2">
+          <% if @endpoint.provider == "uptimer" %>
+            Paste the HS256 secret token shown by UpTimer when you created the webhook. Used to verify webhook signatures. Leave empty to skip verification.
+          <% else %>
+            The shared secret used to compute the <code class="font-code text-[11px] bg-surface-container px-1 rounded">X-Signature-256</code> HMAC header. Leave empty to skip verification.
+          <% end %>
+        </p>
+        <%= f.password_field :secret, value: @endpoint.secret.presence, placeholder: @endpoint.provider == "uptimer" ? "Paste UpTimer secret here" : "Paste shared secret here", class: "w-full border border-[#E2E8F0] rounded-lg px-4 py-2.5 font-body text-[14px] focus:outline-none focus:ring-2 focus:ring-secondary-container/30 focus:border-secondary-container" %>
+      </div>
+
+      <!-- Monitor Name (optional, hidden for builtin and generic) -->
+      <div id="monitor-name-field" class="<%= @endpoint.provider == "builtin" || @endpoint.provider == "generic" ? "hidden" : "" %>">
         <%= f.label :monitor_name, "Monitor Name", class: "font-body text-[13px] font-medium text-on-surface mb-1.5 block" %>
         <p class="font-body text-[12px] text-on-surface-variant mb-2">Optional label to identify which UpTimer monitor this endpoint belongs to.</p>
         <%= f.text_field :monitor_name, placeholder: "e.g. API Health", class: "w-full border border-[#E2E8F0] rounded-lg px-4 py-2.5 font-body text-[14px] focus:outline-none focus:ring-2 focus:ring-secondary-container/30 focus:border-secondary-container" %>
@@ -70,3 +90,43 @@
     <% end %>
   </div>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    var providerSelect = document.getElementById("webhook_endpoint_provider");
+    var monitorField = document.getElementById("monitor-name-field");
+    var secretField = document.getElementById("secret-field");
+    var builtinInfo = document.getElementById("builtin-info");
+    var secretInput = document.getElementById("webhook_endpoint_secret");
+
+    if (providerSelect) {
+      providerSelect.addEventListener("change", function() {
+        var val = this.value;
+
+        // Toggle monitor name (only for uptimer)
+        if (monitorField) {
+          monitorField.classList.toggle("hidden", val !== "uptimer");
+        }
+
+        // Toggle secret field (hidden for builtin)
+        if (secretField) {
+          secretField.classList.toggle("hidden", val === "builtin");
+        }
+
+        // Toggle builtin info box
+        if (builtinInfo) {
+          builtinInfo.classList.toggle("hidden", val !== "builtin");
+        }
+
+        // Update secret placeholder
+        if (secretInput) {
+          if (val === "uptimer") {
+            secretInput.placeholder = "Paste UpTimer secret here";
+          } else if (val === "generic") {
+            secretInput.placeholder = "Paste shared secret here";
+          }
+        }
+      });
+    }
+  });
+</script>

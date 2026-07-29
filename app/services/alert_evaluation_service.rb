@@ -35,6 +35,7 @@ class AlertEvaluationService
       alert_rule: rule,
       log: @log,
       service: @service,
+      source: "log",
       title: rule.name,
       description: alert_description(rule),
       severity: rule.severity,

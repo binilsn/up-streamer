@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_29_101107) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -67,7 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
   end
 
   create_table "alerts", force: :cascade do |t|
-    t.bigint "alert_rule_id", null: false
+    t.bigint "alert_rule_id"
     t.datetime "created_at", null: false
     t.text "description"
     t.bigint "log_id"
@@ -75,6 +75,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
     t.datetime "resolved_at"
     t.bigint "service_id"
     t.string "severity", default: "medium", null: false
+    t.string "source", default: "log", null: false
     t.string "status", default: "active", null: false
     t.string "title", null: false
     t.datetime "triggered_at", null: false
@@ -84,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
     t.index ["log_id"], name: "index_alerts_on_log_id"
     t.index ["service_id"], name: "index_alerts_on_service_id"
     t.index ["severity"], name: "index_alerts_on_severity"
+    t.index ["source"], name: "index_alerts_on_source"
     t.index ["status"], name: "index_alerts_on_status"
     t.index ["triggered_at"], name: "index_alerts_on_triggered_at"
   end
@@ -123,6 +125,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
     t.text "description"
     t.string "name"
     t.datetime "updated_at", null: false
+    t.string "url"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -271,14 +274,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
   create_table "webhook_endpoints", force: :cascade do |t|
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
+    t.integer "fail_threshold", default: 3, null: false
     t.text "last_error"
     t.datetime "last_received_at"
     t.integer "monitor_id"
     t.string "monitor_name"
+    t.string "provider", default: "builtin", null: false
     t.string "secret"
     t.bigint "service_id", null: false
+    t.integer "timeout_seconds", default: 10, null: false
     t.string "token", null: false
     t.datetime "updated_at", null: false
+    t.index ["provider"], name: "index_webhook_endpoints_on_provider"
     t.index ["service_id"], name: "index_webhook_endpoints_on_service_id"
     t.index ["token"], name: "index_webhook_endpoints_on_token", unique: true
   end

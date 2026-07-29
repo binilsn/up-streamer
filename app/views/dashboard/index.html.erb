@@ -26,6 +26,35 @@
   </div>
 </div>
 
+<!-- A1. Server Check Alert Banner -->
+<% if @server_check_alerts.any? %>
+  <div class="mb-6 space-y-2">
+    <% @server_check_alerts.each do |alert| %>
+      <% is_critical = alert.severity == "critical" %>
+      <div class="flex items-center justify-between px-4 py-3 rounded-lg border <%= is_critical ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200" %>">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] <%= is_critical ? "text-error" : "text-amber-500" %>">
+            <%= is_critical ? "error" : "warning" %>
+          </span>
+          <div>
+            <p class="font-body text-[13px] font-semibold <%= is_critical ? "text-red-800" : "text-amber-800" %>">
+              <%= alert.title %>
+            </p>
+            <p class="font-body text-[12px] <%= is_critical ? "text-red-600" : "text-amber-600" %>">
+              <%= alert.description %> · <%= time_ago_in_words(alert.triggered_at) %> ago
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <%= link_to alerts_path, class: "px-3 py-1.5 text-[11px] font-semibold rounded #{is_critical ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-amber-100 text-amber-700 hover:bg-amber-200'} transition-colors" do %>
+            View Alerts
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
 <!-- B. Analytical Metric Row (6 Cards) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-6 mb-6">
 

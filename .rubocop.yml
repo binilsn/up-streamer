@@ -14,3 +14,22 @@ AllCops:
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
 # Layout/SpaceInsideArrayLiteralBrackets:
 #   Enabled: false
+
+# RSpec relaxations — spec files often need stubs, spies, and multiple memoized helpers
+RSpec/AnyInstance:
+    Exclude:
+        - "spec/jobs/**/*"
+RSpec/VerifiedDoubles:
+    Enabled: false
+RSpec/MultipleMemoizedHelpers:
+    Enabled: false
+RSpec/MultipleExpectations:
+    Enabled: false
+RSpec/NestedGroups:
+    Max: 4
+RSpec/ExampleLength:
+    Max: 10
+RSpec/LetSetup:
+    Enabled: false
+RSpec/SpecFilePathFormat:
+    Enabled: false

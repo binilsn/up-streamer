@@ -24,7 +24,7 @@ class ServicesController < ApplicationController
   private
 
   def service_params
-    params.require(:service).permit(:name, :description)
+    params.require(:service).permit(:name, :description, :url)
   end
 
   def webhook_endpoint_url(token)
