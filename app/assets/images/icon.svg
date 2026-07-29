@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="streamGrad" x1="28" y1="110" x2="132" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0052FF"/>
+      <stop offset="100%" stop-color="#B9C3FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer chevron -->
+  <path d="M28 110 L80 64 L132 110" stroke="url(#streamGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Middle chevron -->
+  <path d="M46 82 L80 52 L114 82" stroke="url(#streamGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Inner chevron -->
+  <path d="M64 54 L80 38 L96 54" stroke="url(#streamGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Accent dot -->
+  <circle cx="128" cy="44" r="6" fill="#0052FF"/>
+</svg>

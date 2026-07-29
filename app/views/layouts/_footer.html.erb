@@ -1,5 +1,11 @@
 <footer data-controller="footer" class="flex items-center justify-between w-full py-2.5 px-8 bg-surface-container border-t border-outline-variant text-[12px] flex-shrink-0">
-  <!-- Left: Ingestion Rates -->
+  <!-- Left: Logo + Brand -->
+  <div class="flex items-center gap-2">
+    <%= image_tag "logo-mark.svg", alt: "Up-Streamer", class: "w-5 h-5 flex-shrink-0" %>
+    <span class="font-headline text-[11px] font-semibold tracking-tight text-on-surface uppercase">UP-STREAMER</span>
+    <span class="text-outline">|</span>
+  </div>
+  <!-- Ingestion Rates -->
   <div class="flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
     <span class="font-body font-medium text-on-surface-variant">INGESTION RATE: <span id="footer-ingestion-rate" class="font-code">0.0 KB/S</span></span>

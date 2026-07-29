@@ -6,6 +6,10 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <link rel="icon" href="<%= asset_path("icon.png") %>" type="image/png">
+    <link rel="icon" href="<%= asset_path("icon.svg") %>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="<%= asset_path("icon.png") %>">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -19,6 +23,7 @@
     <div class="w-full max-w-sm">
       <!-- Logo -->
       <div class="text-center mb-8">
+        <%= image_tag "logo-mark.svg", alt: "Up-Streamer", class: "w-16 h-16 mx-auto mb-4" %>
         <h1 class="font-headline text-[24px] font-semibold tracking-tight text-[#0A174C] uppercase">UP-STREAMER</h1>
         <p class="font-body text-[13px] text-[#45464F] mt-1">Log Management Console</p>
       </div>
