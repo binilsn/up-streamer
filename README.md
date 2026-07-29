@@ -5,6 +5,7 @@ A centralized log ingestion and monitoring dashboard built with Rails 8.1. Servi
 ## Features
 
 ### Server (this repo)
+
 - **REST API** — Ingest, list, and retrieve logs and server checks with Bearer token authentication.
 - **Dashboard** — System overview with total events, services status, server checks, active alerts, and response times.
 - **Explorer** — Full-text search and filter logs by level, service, hostname, error code, and time range.
@@ -17,6 +18,7 @@ A centralized log ingestion and monitoring dashboard built with Rails 8.1. Servi
 - **Alert Rules** — Define conditions (field + operator + value) that trigger alerts from log entries.
 
 ### Client Gem (`up-streamer-client`)
+
 - **REST client** — Faraday-based client with configurable retry and timeouts.
 - **Rails auto-instrumentation** — Automatically captures every controller action and Active Job via `ActiveSupport::Notifications`.
 - **Drop-in logger** — Use `UpStreamer::Logger` as a direct replacement for `Rails.logger`.
@@ -45,10 +47,10 @@ The server starts on `http://localhost:3000`.
 
 ### Environment Variables
 
-| Variable | Default | Description |
-|---|---|---|
-| `DATABASE_URL` | — | PostgreSQL connection string |
-| `PORT` | `3000` | Puma listen port |
+| Variable       | Default | Description                  |
+| -------------- | ------- | ---------------------------- |
+| `DATABASE_URL` | —       | PostgreSQL connection string |
+| `PORT`         | `3000`  | Puma listen port             |
 
 ## Client Gem
 
@@ -104,6 +106,7 @@ UpStreamer.config.enabled = true
 ### Automatic fallback
 
 No configuration needed. Logs and events are never silently dropped:
+
 - **`UpStreamer::Logger`** defaults to writing to stderr when the remote is down or disabled.
 - **Railtie** (controller/job auto-capture) writes to `Rails.logger` as the fallback.
 
@@ -115,20 +118,20 @@ Rails.application.config.logger = UpStreamer::Logger.new(
 )
 ```
 
-| Scenario | Logger | Railtie |
-|---|---|---|
-| Enabled, API succeeds | Ships to remote | Ships to remote |
-| Enabled, API fails | Writes to fallback | Writes to `Rails.logger` |
-| Disabled | Writes to fallback | Writes to `Rails.logger` |
+| Scenario              | Logger             | Railtie                  |
+| --------------------- | ------------------ | ------------------------ |
+| Enabled, API succeeds | Ships to remote    | Ships to remote          |
+| Enabled, API fails    | Writes to fallback | Writes to `Rails.logger` |
+| Disabled              | Writes to fallback | Writes to `Rails.logger` |
 
 Manual `client.send_log(...)` calls also respect the `enabled` flag and return `true` silently when paused.
 
 ### What Gets Captured Automatically
 
-| Event | How |
-|---|---|
-| Every controller action | ✅ Built-in — method, path, status, duration, exceptions |
-| Every Active Job | ✅ Built-in — job class, ID, queue, arguments, duration |
+| Event                                   | How                                                         |
+| --------------------------------------- | ----------------------------------------------------------- |
+| Every controller action                 | ✅ Built-in — method, path, status, duration, exceptions    |
+| Every Active Job                        | ✅ Built-in — job class, ID, queue, arguments, duration     |
 | Explicit `Rails.logger.info(...)` calls | ✅ Only if you set `config.logger = UpStreamer::Logger.new` |
 
 ### Send a Log Manually
@@ -146,14 +149,14 @@ client.send_log(
 
 ### Log Parameters
 
-| Param | Required | Default | Description |
-|---|---|---|---|
-| `message` | yes | — | Log message text |
-| `level` | no | `'info'` | `debug`, `info`, `warn`, `error`, `critical` |
-| `hostname` | no | — | Source hostname |
-| `error_code` | no | — | Error code identifier |
-| `timestamp` | no | now | ISO8601 timestamp string |
-| `metadata` | no | `{}` | Arbitrary JSON object |
+| Param        | Required | Default  | Description                                  |
+| ------------ | -------- | -------- | -------------------------------------------- |
+| `message`    | yes      | —        | Log message text                             |
+| `level`      | no       | `'info'` | `debug`, `info`, `warn`, `error`, `critical` |
+| `hostname`   | no       | —        | Source hostname                              |
+| `error_code` | no       | —        | Error code identifier                        |
+| `timestamp`  | no       | now      | ISO8601 timestamp string                     |
+| `metadata`   | no       | `{}`     | Arbitrary JSON object                        |
 
 ### Silent Failures
 
@@ -161,13 +164,13 @@ Timeouts, connection refused, and blank tokens return `false` silently. Other HT
 
 ## API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/v1/logs` | Ingest a log entry |
-| `GET` | `/api/v1/logs` | List logs (paginated, filterable) |
-| `GET` | `/api/v1/logs/:id` | Retrieve a single log entry |
-| `POST` | `/api/v1/server_checks` | Ingest a server check result |
-| `GET` | `/api/v1/server_checks` | List latest server check per service |
+| Method | Endpoint                | Description                          |
+| ------ | ----------------------- | ------------------------------------ |
+| `POST` | `/api/v1/logs`          | Ingest a log entry                   |
+| `GET`  | `/api/v1/logs`          | List logs (paginated, filterable)    |
+| `GET`  | `/api/v1/logs/:id`      | Retrieve a single log entry          |
+| `POST` | `/api/v1/server_checks` | Ingest a server check result         |
+| `GET`  | `/api/v1/server_checks` | List latest server check per service |
 
 All API requests require a Bearer token:
 
@@ -191,15 +194,15 @@ curl -X POST http://localhost:3000/api/v1/server_checks \
   }'
 ```
 
-| Param | Required | Default | Description |
-|---|---|---|---|
-| `status` | no | `"up"` | `up`, `down`, or `degraded` |
-| `response_time_ms` | no | — | Response time in milliseconds |
-| `ssl_valid` | no | — | Whether SSL certificate is valid |
-| `ssl_expires_at` | no | — | SSL certificate expiry timestamp |
-| `ssl_issuer` | no | — | SSL certificate issuer |
-| `checked_at` | no | now | ISO8601 timestamp |
-| `metadata` | no | `{}` | Arbitrary JSON object |
+| Param              | Required | Default | Description                      |
+| ------------------ | -------- | ------- | -------------------------------- |
+| `status`           | no       | `"up"`  | `up`, `down`, or `degraded`      |
+| `response_time_ms` | no       | —       | Response time in milliseconds    |
+| `ssl_valid`        | no       | —       | Whether SSL certificate is valid |
+| `ssl_expires_at`   | no       | —       | SSL certificate expiry timestamp |
+| `ssl_issuer`       | no       | —       | SSL certificate issuer           |
+| `checked_at`       | no       | now     | ISO8601 timestamp                |
+| `metadata`         | no       | `{}`    | Arbitrary JSON object            |
 
 ## Webhook Endpoints
 
@@ -231,14 +234,14 @@ Accepts a standardized check format with HMAC-SHA256 signature verification. Use
 
 ```json
 {
-  "status": "up",
-  "response_time_ms": 142,
-  "ssl_valid": true,
-  "ssl_expires_at": "2026-12-31T00:00:00Z",
-  "ssl_issuer": "Let's Encrypt",
-  "checked_at": "2026-07-29T10:00:00Z",
-  "monitor_id": "optional",
-  "monitor_name": "optional"
+	"status": "up",
+	"response_time_ms": 142,
+	"ssl_valid": true,
+	"ssl_expires_at": "2026-12-31T00:00:00Z",
+	"ssl_issuer": "Let's Encrypt",
+	"checked_at": "2026-07-29T10:00:00Z",
+	"monitor_id": "optional",
+	"monitor_name": "optional"
 }
 ```
 
@@ -296,13 +299,13 @@ Every 30 seconds:
 
 ### What Gets Measured
 
-| Metric | Source |
-|---|---|
-| Response status | HTTP response code |
-| Response time | Wall-clock milliseconds |
-| SSL validity | Certificate check (HTTPS only) |
-| SSL issuer | Certificate issuer name |
-| SSL expiry | Certificate expiration date |
+| Metric          | Source                         |
+| --------------- | ------------------------------ |
+| Response status | HTTP response code             |
+| Response time   | Wall-clock milliseconds        |
+| SSL validity    | Certificate check (HTTPS only) |
+| SSL issuer      | Certificate issuer name        |
+| SSL expiry      | Certificate expiration date    |
 
 ### Best Practices
 

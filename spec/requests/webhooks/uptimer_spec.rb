@@ -94,7 +94,10 @@ RSpec.describe "Webhooks", type: :request do
     end
 
     context "with a valid Generic webhook" do
-      let!(:generic_endpoint) { create(:webhook_endpoint, service: service, provider: "generic") }
+      let!(:generic_endpoint) do
+        endpoint.update!(active: false)
+        create(:webhook_endpoint, service: service, provider: "generic")
+      end
 
       def generic_headers(endpoint, body)
         sig = OpenSSL::HMAC.hexdigest("SHA256", endpoint.secret, body)
@@ -120,7 +123,10 @@ RSpec.describe "Webhooks", type: :request do
     end
 
     context "with a provider mismatch" do
-      let!(:uptimer_endpoint) { create(:webhook_endpoint, service: service, provider: "uptimer") }
+      let!(:uptimer_endpoint) do
+        endpoint.update!(active: false)
+        create(:webhook_endpoint, service: service, provider: "uptimer")
+      end
 
       it "returns 404 when provider in URL doesn't match endpoint" do
         post webhooks_receive_path(provider: "generic", token: uptimer_endpoint.token),

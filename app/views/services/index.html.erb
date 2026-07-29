@@ -45,13 +45,18 @@
           <div class="px-4 py-3">
             <div class="flex items-center justify-between mb-2">
               <span class="font-body text-[12px] text-on-surface-variant font-semibold uppercase tracking-wider">Webhook Endpoints</span>
+            </div>
+
+            <!-- Add new endpoint form -->
+            <div class="mb-3 bg-surface-container/20 rounded-lg px-3 py-2 border border-dashed border-outline-variant">
               <div class="flex items-center gap-2">
-                <%= form_with url: service_webhook_endpoints_path(service_id: service.id), method: :post, local: true, class: "flex items-center gap-2" do |f| %>
-                  <%= f.select :provider, options_for_select([["Builtin", "builtin"], ["UpTimer", "uptimer"], ["Generic", "generic"]], "builtin"), {}, class: "text-[11px] border border-[#E2E8F0] rounded px-2 py-1 font-body text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-secondary-container/30" %>
-                  <%= f.button class: "px-3 py-1 bg-secondary-container text-white font-body text-[11px] font-semibold rounded hover:brightness-110 transition-all cursor-pointer" do %>
+                <span class="font-body text-[11px] text-on-surface-variant font-medium whitespace-nowrap">New endpoint:</span>
+                <%= form_with url: service_webhook_endpoints_path(service_id: service.id), scope: :webhook_endpoint, method: :post, local: true, class: "flex items-center gap-2 flex-1" do |f| %>
+                  <%= f.select :provider, options_for_select([["Builtin", "builtin"], ["UpTimer", "uptimer"], ["Generic", "generic"]], "builtin"), {}, class: "text-[11px] border border-[#E2E8F0] rounded px-2 py-1.5 font-body text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-secondary-container/30 flex-1" %>
+                  <%= f.button class: "px-3 py-1.5 bg-secondary-container text-white font-body text-[11px] font-semibold rounded hover:brightness-110 transition-all cursor-pointer whitespace-nowrap" do %>
                     <span class="flex items-center gap-1">
                       <span class="material-symbols-outlined text-[14px]">add</span>
-                      Add Endpoint
+                      Add
                     </span>
                   <% end %>
                 <% end %>
