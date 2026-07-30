@@ -1,0 +1,85 @@
+require "rails_helper"
+
+RSpec.describe "Webhooks::Uptimer", type: :request do
+  let!(:service) { create(:service) }
+  let!(:endpoint) { create(:webhook_endpoint, service: service) }
+
+  def webhook_payload
+    {
+      event: "check_result",
+      timestamp: "2026-07-27T09:30:00+05:30",
+      data: {
+        event: "check_result",
+        timestamp: "2026-07-27T09:30:00+05:30",
+        monitor: { id: 5, name: "API Health", url: "https://api.example.com/health", status: "up" },
+        data: {
+          status: "up", status_code: 200, response_time: 142,
+          checked_at: "2026-07-27T09:30:00+05:30", ssl_valid: true
+        }
+      }
+    }
+  end
+
+  def valid_headers
+    body = webhook_payload.to_json
+    sig = generate_jwt(endpoint.secret, body)
+    { "Content-Type" => "application/json", "X-UpTimer-Signature" => sig }
+  end
+
+  def post_webhook(token: endpoint.token, body: webhook_payload.to_json, headers: valid_headers)
+    post webhooks_uptimer_path(token: token), params: body, headers: headers
+  end
+
+  describe "POST /webhooks/uptimer/:token" do
+    context "with a valid webhook" do
+      it "returns 200 OK" do
+        post_webhook
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "creates a server check" do
+        expect { post_webhook }.to change(ServerCheck, :count).by(1)
+      end
+
+      it "creates the check for the correct service" do
+        post_webhook
+        expect(ServerCheck.last.service).to eq(service)
+      end
+    end
+
+    context "with an invalid token" do
+      it "returns 404" do
+        post_webhook(token: "invalid")
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "does not create a server check" do
+        expect { post_webhook(token: "invalid") }.not_to change(ServerCheck, :count)
+      end
+    end
+
+    context "with an invalid signature" do
+      it "returns 401" do
+        post webhooks_uptimer_path(token: endpoint.token), params: webhook_payload.to_json,
+            headers: { "Content-Type" => "application/json", "X-UpTimer-Signature" => "bad" }
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it "does not create a server check" do
+        expect {
+          post webhooks_uptimer_path(token: endpoint.token), params: webhook_payload.to_json,
+              headers: { "Content-Type" => "application/json", "X-UpTimer-Signature" => "bad" }
+        }.not_to change(ServerCheck, :count)
+      end
+    end
+
+    context "with an inactive endpoint" do
+      before { endpoint.update!(active: false) }
+
+      it "returns 422" do
+        post_webhook
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+  end
+end

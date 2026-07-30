@@ -5,9 +5,16 @@
   <div>
     <h2 class="font-headline text-[32px] font-bold tracking-tight text-on-surface">System Overview</h2>
     <p class="font-body text-[14px] text-on-surface-variant mt-1">
-      Cluster Status: <span class="text-secondary font-semibold">HEALTHY</span>
+      Cluster Status:
+      <% if @services_down > 0 %>
+        <span id="cluster-status" class="text-error font-semibold">DOWN</span>
+      <% elsif @services_degraded > 0 %>
+        <span id="cluster-status" class="text-amber-500 font-semibold">DEGRADED</span>
+      <% else %>
+        <span id="cluster-status" class="text-secondary font-semibold">HEALTHY</span>
+      <% end %>
       <span class="text-on-surface-variant mx-2">|</span>
-      124 Active Nodes
+      <span id="cluster-active-services"><%= @active_services_count %></span> Active Services
     </p>
   </div>
   <div class="flex gap-2">
@@ -45,75 +52,85 @@
     </div>
   </div>
 
-  <!-- Card 2: ERROR_RATE -->
+  <!-- Card 2: SERVICES_STATUS -->
   <div class="bg-white border border-[#E2E8F0] rounded-lg p-6 flex flex-col h-full">
     <div class="flex justify-between items-start mb-4">
-      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">ERROR_RATE</span>
-      <span class="text-error material-symbols-outlined text-[20px]">warning</span>
+      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">SERVICES_STATUS</span>
+      <span class="<%= @services_down > 0 ? 'text-error' : 'text-secondary-container' %> material-symbols-outlined text-[20px]"><%= @services_down > 0 ? 'error' : 'check_circle' %></span>
     </div>
     <div class="flex-1">
-      <div class="font-headline text-[32px] font-bold text-error mb-2">0.42%</div>
-      <div class="flex items-center gap-1 font-body text-[12px] text-error mb-4">
-        <span class="material-symbols-outlined text-[16px]">trending_up</span>
-        <span>+0.05% vs last period</span>
+      <div class="font-headline text-[32px] font-bold <%= @services_down > 0 ? 'text-error' : 'text-on-surface' %> mb-2" id="metric-services-down">
+        <%= @services_down > 0 ? @services_down : 'All Up' %>
+      </div>
+      <div class="flex items-center gap-1 font-body text-[12px] <%= @services_down > 0 ? 'text-error' : 'text-secondary' %> mb-4" id="metric-services-status-label">
+        <% if @services_degraded > 0 %>
+          <span><%= @services_degraded %> degraded</span>
+        <% else %>
+          <span>No issues detected</span>
+        <% end %>
       </div>
     </div>
     <div class="h-10 flex items-end gap-[3px]">
-      <div class="bg-error/20 flex-1 h-[25%] rounded-sm"></div>
-      <div class="bg-error/20 flex-1 h-[35%] rounded-sm"></div>
-      <div class="bg-error/20 flex-1 h-[50%] rounded-sm"></div>
-      <div class="bg-error/40 flex-1 h-[65%] rounded-sm"></div>
-      <div class="bg-error/60 flex-1 h-[85%] rounded-sm"></div>
-      <div class="bg-error/80 flex-1 h-[70%] rounded-sm"></div>
+      <% @services.each do |service| %>
+        <% latest = service.server_checks.recent.first %>
+        <% bar_class = case latest&.status
+           when 'down' then 'bg-error'
+           when 'degraded' then 'bg-amber-500'
+           else 'bg-secondary-container'
+           end %>
+        <div class="<%= bar_class %> flex-1 h-[<%= latest&.response_time_ms.present? ? [100, (latest.response_time_ms / 10).ceil].min : 40 %>%] rounded-sm" title="<%= service.name %>: <%= latest&.status || 'unknown' %>"></div>
+      <% end %>
     </div>
   </div>
 
-  <!-- Card 3: INGESTION RATE (Live) -->
+  <!-- Card 3: SERVER_CHECKS_24H -->
   <div class="bg-white border border-[#E2E8F0] rounded-lg p-6 flex flex-col h-full">
     <div class="flex justify-between items-start mb-4">
-      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">INGESTION RATE</span>
-      <span class="text-secondary material-symbols-outlined text-[20px]">speed</span>
+      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">SERVER_CHECKS_24H</span>
+      <span class="text-secondary material-symbols-outlined text-[20px]">monitoring</span>
     </div>
     <div class="flex-1">
       <div class="flex items-baseline gap-1 mb-2">
-        <span class="font-headline text-[32px] font-bold text-on-surface" id="metric-ingestion-rate">0.0</span>
-        <span class="font-body text-[14px] font-medium text-on-surface-variant">KB/S</span>
+        <span class="font-headline text-[32px] font-bold text-on-surface" id="metric-server-checks-24h"><%= number_to_human(@server_checks_24h, units: { thousand: 'K', million: 'M' }, precision: 1) %></span>
+        <span class="font-body text-[14px] font-medium text-on-surface-variant">checks</span>
       </div>
       <div class="flex items-center gap-1 font-body text-[12px] text-secondary mb-4">
         <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
-        <span id="metric-ingestion-rate-label">Streaming</span>
+        <span>Across <%= @active_services_count %> services</span>
       </div>
     </div>
     <div class="h-10 flex items-end gap-[3px]">
-      <div class="bg-secondary/20 flex-1 h-[30%] rounded-sm"></div>
-      <div class="bg-secondary/20 flex-1 h-[45%] rounded-sm"></div>
-      <div class="bg-secondary/30 flex-1 h-[60%] rounded-sm"></div>
-      <div class="bg-secondary/50 flex-1 h-[80%] rounded-sm"></div>
-      <div class="bg-secondary/70 flex-1 h-[95%] rounded-sm"></div>
-      <div class="bg-secondary/90 flex-1 h-[70%] rounded-sm"></div>
+      <% statuses = @services.map { |s| s.server_checks.recent.first&.status || 'unknown' } %>
+      <% statuses.each do |status| %>
+        <% bar_class = case status when 'down' then 'bg-error' when 'degraded' then 'bg-amber-500' else 'bg-secondary' end %>
+        <% bar_height = case status when 'down' then 100 when 'degraded' then 65 else 45 end %>
+        <div class="<%= bar_class %>/60 flex-1 h-[<%= bar_height %>%] rounded-sm"></div>
+      <% end %>
+      <% (6 - statuses.size).times do %>
+        <div class="bg-secondary/20 flex-1 h-[30%] rounded-sm"></div>
+      <% end %>
     </div>
   </div>
 
-  <!-- Card 4: EVENTS/SEC (Live) -->
+  <!-- Card 4: ACTIVE_SERVICES -->
   <div class="bg-white border border-[#E2E8F0] rounded-lg p-6 flex flex-col h-full">
     <div class="flex justify-between items-start mb-4">
-      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">EVENTS/SEC</span>
-      <span class="text-secondary-container material-symbols-outlined text-[20px]">pulse</span>
+      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">ACTIVE_SERVICES</span>
+      <span class="text-secondary-container material-symbols-outlined text-[20px]">dns</span>
     </div>
     <div class="flex-1">
-      <div class="font-headline text-[32px] font-bold text-on-surface mb-2" id="metric-events-per-sec">0</div>
+      <div class="font-headline text-[32px] font-bold text-on-surface mb-2" id="metric-active-services"><%= @active_services_count %></div>
       <div class="flex items-center gap-1 font-body text-[12px] text-secondary mb-4">
-        <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
-        <span>Real-time</span>
+        <span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+        <span><%= @services_down > 0 ? "#{@services_down} down" : 'All healthy' %></span>
       </div>
     </div>
     <div class="h-10 flex items-end gap-[3px]">
-      <div class="bg-secondary-container/20 flex-1 h-[25%] rounded-sm"></div>
-      <div class="bg-secondary-container/20 flex-1 h-[35%] rounded-sm"></div>
-      <div class="bg-secondary-container/20 flex-1 h-[50%] rounded-sm"></div>
-      <div class="bg-secondary-container/40 flex-1 h-[65%] rounded-sm"></div>
-      <div class="bg-secondary-container/60 flex-1 h-[85%] rounded-sm"></div>
-      <div class="bg-secondary-container/80 flex-1 h-[70%] rounded-sm"></div>
+      <% @services.each do |service| %>
+        <% latest = service.server_checks.recent.first %>
+        <% color = case latest&.status when 'down' then 'bg-error' when 'degraded' then 'bg-amber-500' else 'bg-secondary-container' end %>
+        <div class="<%= color %> flex-1 h-[60%] rounded-sm" title="<%= service.name %>"></div>
+      <% end %>
     </div>
   </div>
 
@@ -147,26 +164,25 @@
     </div>
   <% end %>
 
-  <!-- Card 6: SYS_LATENCY_P99 -->
+  <!-- Card 6: AVG_RESPONSE_TIME -->
   <div class="bg-white border border-[#E2E8F0] rounded-lg p-6 flex flex-col h-full">
     <div class="flex justify-between items-start mb-4">
-      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">SYS_LATENCY_P99</span>
+      <span class="font-body text-[12px] font-medium uppercase tracking-wider text-on-surface-variant">AVG_RESPONSE_TIME</span>
       <span class="text-secondary material-symbols-outlined text-[20px]">bolt</span>
     </div>
     <div class="flex-1">
-      <div class="font-headline text-[32px] font-bold text-on-surface mb-2">42ms</div>
-      <div class="flex items-center gap-1 font-body text-[12px] text-secondary mb-4">
-        <span class="material-symbols-outlined text-[16px]">trending_down</span>
-        <span>-4ms vs baseline</span>
+      <div class="font-headline text-[32px] font-bold text-on-surface mb-2" id="metric-avg-response-time"><%= @avg_response_time || '—' %>ms</div>
+      <div class="flex items-center gap-1 font-body text-[12px] text-on-surface-variant mb-4">
+        <span class="material-symbols-outlined text-[16px]">schedule</span>
+        <span>Last hour avg</span>
       </div>
     </div>
     <div class="h-10 flex items-end gap-[3px]">
-      <div class="flex-1 bg-secondary/30 h-[45%] rounded-sm"></div>
-      <div class="flex-1 bg-secondary/30 h-[60%] rounded-sm"></div>
-      <div class="flex-1 bg-secondary/30 h-[45%] rounded-sm"></div>
-      <div class="flex-1 bg-secondary/50 h-[70%] rounded-sm"></div>
-      <div class="flex-1 bg-secondary/60 h-[45%] rounded-sm"></div>
-      <div class="flex-1 bg-secondary/80 h-[45%] rounded-sm"></div>
+      <% @services.each do |service| %>
+        <% latest = service.server_checks.recent.first %>
+        <% rt = latest&.response_time_ms %>
+        <div class="flex-1 bg-secondary/60 h-[<%= rt.present? ? [100, (rt / 5).ceil].min : 30 %>%] rounded-sm" title="<%= service.name %>: <%= rt || '—' %>ms"></div>
+      <% end %>
     </div>
   </div>
 </div>

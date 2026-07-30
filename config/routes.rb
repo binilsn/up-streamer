@@ -41,8 +41,19 @@ Rails.application.routes.draw do
   post "services", to: "services#create"
   post "services/regenerate_token/:id", to: "services#regenerate_token", as: :regenerate_token_service
 
+  # Webhook endpoints per service
+  post "services/:service_id/webhook_endpoints", to: "webhook_endpoints#create", as: :service_webhook_endpoints
+  get "services/:service_id/webhook_endpoints/:id/edit", to: "webhook_endpoints#edit", as: :edit_service_webhook_endpoint
+  patch "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#update", as: :service_webhook_endpoint
+  delete "services/:service_id/webhook_endpoints/:id", to: "webhook_endpoints#destroy", as: :delete_service_webhook_endpoint
+
   # User profile
   resource :profile, only: [ :show, :update ]
+
+  # Webhooks
+  namespace :webhooks do
+    post "uptimer/:token", to: "uptimer#receive", as: :uptimer
+  end
 
   # API
   namespace :api do

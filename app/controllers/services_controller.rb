@@ -1,7 +1,8 @@
 class ServicesController < ApplicationController
   def index
-    @services = Service.all
+    @services = Service.includes(:webhook_endpoints).all
     @service = Service.new
+    @webhook_endpoint = WebhookEndpoint.new
   end
 
   def create
@@ -25,4 +26,9 @@ class ServicesController < ApplicationController
   def service_params
     params.require(:service).permit(:name, :description)
   end
+
+  def webhook_endpoint_url(token)
+    "#{request.base_url}/webhooks/uptimer/#{token}"
+  end
+  helper_method :webhook_endpoint_url
 end

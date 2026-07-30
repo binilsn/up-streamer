@@ -4,6 +4,7 @@ class Service < ApplicationRecord
   has_many :alert_rules, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :server_checks, dependent: :delete_all
+  has_many :webhook_endpoints, dependent: :destroy
 
   before_create :set_defaults
 

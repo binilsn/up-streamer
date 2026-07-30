@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_22_113447) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_27_171245) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -268,6 +268,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_22_113447) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "webhook_endpoints", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.text "last_error"
+    t.datetime "last_received_at"
+    t.integer "monitor_id"
+    t.string "monitor_name"
+    t.string "secret"
+    t.bigint "service_id", null: false
+    t.string "token", null: false
+    t.datetime "updated_at", null: false
+    t.index ["service_id"], name: "index_webhook_endpoints_on_service_id"
+    t.index ["token"], name: "index_webhook_endpoints_on_token", unique: true
+  end
+
   add_foreign_key "account_login_change_keys", "accounts", column: "id"
   add_foreign_key "account_password_reset_keys", "accounts", column: "id"
   add_foreign_key "account_remember_keys", "accounts", column: "id"
@@ -284,4 +299,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_22_113447) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "webhook_endpoints", "services"
 end
